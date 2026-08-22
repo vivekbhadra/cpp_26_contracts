@@ -51,6 +51,7 @@ public:
     }
 
     [[nodiscard]] std::size_t read(const std::span<std::byte> out)
+        post(bytes_read : bytes_read <= out.size())
     {
         if (m_used == 0U)
         {
