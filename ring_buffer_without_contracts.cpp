@@ -46,29 +46,25 @@ public:
         const auto payload_length = static_cast<std::uint32_t>(payload.size());
 
         const std::size_t data_size = k_header_max_size + payload.size();
+        std::cout << "write: head " << m_head << ", data_size " << data_size;
 
-        if (data_size > available())
+        std::byte header[k_header_max_size]{};
+        std::memcpy(header, &payload_length, k_header_max_size);
+
+        for (std::size_t i = 0U; i < k_header_max_size; ++i)
         {
-            std::cout << "write: head " << m_head << ", data_size " << data_size;
-
-            std::byte header[k_header_max_size]{};
-            std::memcpy(header, &payload_length, k_header_max_size);
-
-            for (std::size_t i = 0U; i < k_header_max_size; ++i)
-            {
-                store_byte(m_head + i, header[i]);
-            }
-
-            for (std::size_t i = 0U; i < payload.size(); ++i)
-            {
-                store_byte(m_head + k_header_max_size + i, payload[i]);
-            }
-
-            m_head = (m_head + data_size) % m_storage.size();
-            m_used = std::min(m_used + data_size, m_storage.size());
-
-            std::cout << " -> " << m_head << '\n';
+            store_byte(m_head + i, header[i]);
         }
+
+        for (std::size_t i = 0U; i < payload.size(); ++i)
+        {
+            store_byte(m_head + k_header_max_size + i, payload[i]);
+        }
+
+        m_head = (m_head + data_size) % m_storage.size();
+        m_used = std::min(m_used + data_size, m_storage.size());
+
+        std::cout << " -> " << m_head << '\n';
     }
 
     [[nodiscard]] std::size_t read(const std::span<std::byte> out)
